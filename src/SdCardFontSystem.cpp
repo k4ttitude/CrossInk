@@ -493,6 +493,17 @@ DictionaryFontActivation SdCardFontSystem::activateDictionaryFont(GfxRenderer& r
   return {readerFontId, false};
 }
 
+int SdCardFontSystem::reloadReaderFont(GfxRenderer& renderer) {
+#if CROSSINK_SCALABLE_FONTS
+  ScalableFontAccess access;
+#endif
+  // restoreReaderFont() keeps a family whose body size already matches, even
+  // when it loaded fewer optional sizes. Unload first so the full set is retried.
+  if (!manager_.currentFamilyName().empty()) manager_.unloadAll(renderer);
+  loadedFontPointSize_ = 0;
+  return restoreReaderFont(renderer);
+}
+
 int SdCardFontSystem::restoreReaderFont(GfxRenderer& renderer) {
 #if CROSSINK_SCALABLE_FONTS
   ScalableFontAccess access;

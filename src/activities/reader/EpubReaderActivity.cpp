@@ -4243,6 +4243,17 @@ void EpubReaderActivity::openWordSelect(bool framebufferContainsPage, int initia
     // release those renderer-owned caches before the reader rebuilds its page cache.
     releaseReaderSdFontCachesForLowMemory(renderer, "DICT", "dictionary lookup exit");
     MemoryBudget::logHeapShape("dict.after_font_release");
+    // A different dictionary font makes the definition screen restore the reader
+    // font while the word picker is still alive. Under that heap pressure fewer
+    // optional sizes load, the font ID changes, and render() rebuilds the whole
+    // section. Both children are gone now, and the caches above are
+    // released, so retry the reader font before render() compares IDs.
+    if (activeSectionFontId != 0 && SETTINGS.sdFontFamilyName[0] != '\0' &&
+        !renderer.getFontMap().count(activeSectionFontId)) {
+      RenderLock lock(*this);
+      const int reloadedFontId = sdFontSystem.reloadReaderFont(renderer);
+      LOG_INF("DICT", "Reader font ID changed after lookup (%d); reloaded as %d", activeSectionFontId, reloadedFontId);
+    }
     pendingHeapShapeReaderRedrawStages.fetch_or(HEAP_SHAPE_REDRAW_DICT, std::memory_order_relaxed);
     requestUpdate();
   });

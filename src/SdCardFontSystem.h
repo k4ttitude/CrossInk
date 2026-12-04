@@ -118,6 +118,10 @@ class SdCardFontSystem {
   // Restore the saved reader font after a dictionary lookup and return its ID.
   int restoreReaderFont(GfxRenderer& renderer);
 
+  // Unload and restore the reader font, so optional sizes skipped under memory
+  // pressure get another chance to load. Returns the new reader font ID.
+  int reloadReaderFont(GfxRenderer& renderer);
+
   /// Access the registry (e.g. for settings UI to enumerate available fonts).
   const SdCardFontRegistry& registry() const { return registry_; }
 

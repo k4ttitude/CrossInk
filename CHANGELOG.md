@@ -1,3 +1,9 @@
+## [Unreleased]
+
+### Fixed
+
+- Closing a dictionary lookup that uses a different font from the reader no longer re-indexes the chapter and blanks the screen. The reader font now reloads with all of its sizes before the page is redrawn.
+
 ## [v2.0.0] - 2026-11-24
 
 ### Added
